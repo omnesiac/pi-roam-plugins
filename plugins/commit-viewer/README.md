@@ -24,4 +24,4 @@ npm run test:page
 
 The page tests use Chrome/Chromium and an isolated temporary Git repository. They stage the plugin under `node_modules` so the Pi Roam test host's built-in API contracts resolve outside the plugin source root, as on the installed server.
 
-The dotfiles bootstrap links this plugin into `~/.config/pi/plugins/commit-viewer`. Do not register the same folder a second time. After editing, run `npm run format`, check and test, then **Apply** on the Plugins page. Changes apply across sessions; Git activity never needs Apply. The original HTML widgets are independent, frozen snapshots.
+The [repository deployment](../../README.md#deployment) links this plugin into `~/.config/pi/plugins/commit-viewer`. Do not register the same folder a second time. After editing, run `npm run format`, check and test, then **Apply** on the Plugins page. Changes apply across sessions; Git activity never needs Apply. The original HTML widgets are independent, frozen snapshots.

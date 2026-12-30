@@ -1,0 +1,30 @@
+[tools]
+node = "26.15.1"
+
+[dotfiles]
+"~/.config/pi/plugins/commit-viewer" = { source = "./plugins/commit-viewer", mode = "symlink" }
+"~/.config/pi/plugins/subscription-usage" = { source = "./plugins/subscription-usage", mode = "symlink" }
+"~/.config/pi/plugins/voice" = { source = "./plugins/voice", mode = "symlink" }
+
+[tasks.deps]
+description = "Install locked development dependencies for each plugin"
+run = '''
+set -eu
+for plugin in plugins/*/package.json; do
+  (cd "${plugin%/*}" && npm ci --ignore-scripts --no-audit --no-fund)
+done
+'''
+
+[tasks.check]
+description = "Check plugin contracts, types and formatting; run unit tests"
+run = '''
+set -eu
+for plugin in plugins/*/package.json; do
+  (cd "${plugin%/*}" && npm run check && npm test)
+done
+sh tests/deployment.sh
+'''
+
+[tasks.page]
+description = "Run Commit viewer browser tests (requires Chrome or Chromium)"
+run = "npm --prefix plugins/commit-viewer run test:page"

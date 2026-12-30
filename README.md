@@ -6,28 +6,43 @@
 
 ## Deployment
 
-Run `mise bootstrap` at the dotfiles root. Each plugin directory is linked into
-`~/.config/pi/plugins/`, which every Pi Roam instance for this user discovers.
-The parent directory and unrelated plugins are not managed. If a plugin was
-previously registered as a local source, remove that registration in Pi Roam
-before deploying its link: duplicate plugin names can prevent loading.
+Use a clean checkout on the machine running Pi Roam. Keep it at a stable path:
+Pi Roam reads the plugin files through symlinks, not copies. For the server, pin a
+reviewed commit and run the commands as the non-root Pi Roam user. No `npm install`
+or desktop dotfiles bootstrap is needed at runtime.
 
-Start Pi Roam or choose **Apply** on the Plugins page after deployment or
-source changes. No npm install is needed for normal use. Keep credentials and
-runtime data local: configure Voice in Pi Roam and follow the Subscription Usage
-README for CLI sign-in and optional Claude capture.
+Review `mise.toml`, then from the repository root with mise 2026.10.4 or newer:
+
+```sh
+mise trust
+set -- '~/.config/pi/plugins/commit-viewer' '~/.config/pi/plugins/subscription-usage' '~/.config/pi/plugins/voice'
+mise dot apply --dry-run "$@"
+mise dot apply "$@"
+```
+
+Inspect the preview first. Select only the desired targets; don't use `--force`
+or `--prune`. Do not leave another bootstrap managing the same links, or register
+another copy of the same plugin with Pi Roam. The parent directory and unrelated
+plugins should remain untouched. Start Pi Roam or choose **Apply** on the Plugins
+page and verify that each selected plugin is loaded once. To roll back, restore
+the previous checkout revision and apply again.
+
+Use a separate development checkout. Never commit credentials, quota snapshots,
+local state or recordings. Configure Voice through Pi Roam. Subscription Usage
+reads CLI data on the host running the plugin, not on a connected phone or laptop.
 
 ## Development
 
-Each plugin has its own npm lockfile. From the plugin directory, use Node
-26.15.1 or later for development without changing the repo's default Node:
+Each plugin has an independent lockfile. The development tools target Node
+26.15.1 and Pi Roam 1.12.0. After reviewing and trusting `mise.toml`:
 
 ```sh
-mise exec node@26.15.1 -- npm ci --ignore-scripts
-mise exec node@26.15.1 -- npm run check
-mise exec node@26.15.1 -- npm test
+mise install
+mise run deps   # locked npm dependencies; lifecycle scripts disabled
+mise run check  # types, formatting, plugin checks, unit tests and isolated link test
+mise run page   # Commit viewer browser suite; needs Chrome or Chromium
 ```
 
-Commit viewer also has browser tests (`mise exec node@26.15.1 -- npm run test:page`)
-that require Chrome or Chromium. To add a plugin, add a directory symlink entry
-in `mise/config.toml` and update the deployment test in `tests/test_dotfile_deployment.py`.
+`sh tests/deployment.sh` also works without installing npm dependencies. It uses
+the staged plugin files and a disposable home to check a fresh install and a
+second application without touching live plugin links.
