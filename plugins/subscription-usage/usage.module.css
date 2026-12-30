@@ -1,0 +1,75 @@
+.page {
+	max-width: 64rem;
+	margin: 0 auto;
+	padding: clamp(1.1rem, 5vw, 3.5rem);
+}
+.header,
+.row {
+	display: flex;
+	justify-content: space-between;
+	gap: 0.75rem;
+	align-items: baseline;
+}
+.header {
+	flex-wrap: wrap;
+	margin-bottom: 1.5rem;
+}
+.header h1,
+.card h2 {
+	margin: 0.3rem 0 0;
+}
+.header button {
+	cursor: pointer;
+	border: 1px solid currentColor;
+	border-radius: 0.55rem;
+	color: inherit;
+	background: transparent;
+	padding: 0.55rem 0.9rem;
+}
+.header button:disabled {
+	opacity: 0.55;
+	cursor: default;
+}
+.eyebrow {
+	font-size: 0.75rem;
+	letter-spacing: 0.08em;
+	text-transform: uppercase;
+	opacity: 0.75;
+	margin: 0;
+}
+.grid {
+	display: grid;
+	grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr));
+	gap: 1rem;
+}
+.card {
+	display: flex;
+	flex-direction: column;
+	border: 1px solid color-mix(in srgb, currentColor 20%, transparent);
+	border-radius: 0.85rem;
+	padding: 1.25rem;
+	min-height: 14rem;
+}
+.card footer {
+	margin-top: auto;
+	display: grid;
+	gap: 0.4rem;
+	padding-top: 1rem;
+}
+.windows {
+	display: grid;
+	gap: 1rem;
+	padding: 0;
+	list-style: none;
+}
+.windows progress {
+	display: block;
+	width: 100%;
+	margin: 0.25rem 0;
+	accent-color: #567ee1;
+}
+.hint {
+	margin-top: 1rem;
+	font-size: 0.9rem;
+	opacity: 0.75;
+}

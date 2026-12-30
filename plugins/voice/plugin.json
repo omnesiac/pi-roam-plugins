@@ -1,0 +1,8 @@
+{
+	"$schema": "https://pi.dev/schemas/pi-roam-plugin.schema.json",
+	"name": "jsonp.voice",
+	"version": "0.1.0",
+	"title": "Voice",
+	"description": "Talk with a session's agent: a full duplex voice call from the composer, with your requests and the agent's answers in the chat.",
+	"requires": ["pi.secrets"]
+}

@@ -1,0 +1,9 @@
+{
+	"$schema": "https://pi.dev/schemas/pi-roam-plugin.schema.json",
+	"name": "jsonp.commits",
+	"version": "0.1.0",
+	"title": "Commit viewer",
+	"description": "Browse the active session\u2019s Git history, read unified and side-by-side diffs, and ask Pi about a commit or line.",
+	"icon": "history",
+	"requires": ["pi.transcript", "pi.sessions", "pi.environments", "pi.files", "pi.harness"]
+}

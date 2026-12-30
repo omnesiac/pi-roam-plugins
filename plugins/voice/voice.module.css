@@ -1,0 +1,71 @@
+.controls,
+.bar,
+.actions {
+	display: inline-flex;
+	align-items: center;
+	gap: 0.4rem;
+	white-space: nowrap;
+}
+.controls {
+	font-size: 0.85rem;
+}
+.dot {
+	width: 0.5rem;
+	height: 0.5rem;
+	border-radius: 50%;
+	background: #d64545;
+}
+.clock {
+	font-variant-numeric: tabular-nums;
+	opacity: 0.7;
+}
+.name {
+	max-width: 10rem;
+	overflow: hidden;
+	text-overflow: ellipsis;
+}
+.approval {
+	display: grid;
+	gap: 0.5rem;
+	max-width: 40rem;
+	padding: 0.75rem 1rem;
+	border: 1px solid color-mix(in srgb, currentColor 25%, transparent);
+	border-radius: 0.75rem;
+}
+.approval p {
+	margin: 0;
+	white-space: pre-wrap;
+	overflow-wrap: anywhere;
+}
+.notice {
+	display: inline-flex;
+	align-items: center;
+	gap: 0.4rem;
+	font-size: 0.85rem;
+}
+.pane {
+	display: flex;
+	flex-direction: column;
+	gap: 1rem;
+	height: 100%;
+	padding: 1rem;
+	box-sizing: border-box;
+}
+.captions {
+	flex: 1;
+	min-height: 0;
+	overflow-y: auto;
+}
+.captions p {
+	margin: 0 0 0.6rem;
+	overflow-wrap: anywhere;
+}
+.key {
+	display: grid;
+	gap: 0.5rem;
+}
+.quiet {
+	margin: 0;
+	font-size: 0.85rem;
+	opacity: 0.7;
+}

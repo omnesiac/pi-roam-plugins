@@ -1,0 +1,7 @@
+{
+	"$schema": "https://pi.dev/schemas/pi-roam-plugin.schema.json",
+	"name": "jsonp.subscription-usage",
+	"version": "0.1.0",
+	"title": "Subscription Usage",
+	"description": "See Codex and Claude subscription quota windows in one owner-only dashboard."
+}
