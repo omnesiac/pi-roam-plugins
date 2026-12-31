@@ -1,0 +1,29 @@
+name: Plugin checks
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: jdx/mise-action@5228313ee0372e111a38da051671ca30fc5a96db # v3.6.3
+        with:
+          version: 2026.10.4
+          sha256: 2b8ce21f550872807bcaabf45b6bc5c64bfbd6dc3bf49dd4e67de700ef3ceb75
+          cache: false
+      - run: mise run deps
+      - run: mise run check
+      - name: Test Commit viewer in Chrome
+        run: |
+          chrome=$(command -v google-chrome)
+          "$chrome" --version
+          CHROMIUM_BIN="$chrome" mise run page

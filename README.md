@@ -1,4 +1,8 @@
-# Personal Pi Roam plugins
+# Pi Roam plugins
+
+Install one or more plugins independently on a Pi Roam host. No particular cloud
+provider or infrastructure repository is required. See [Contributing](CONTRIBUTING.md)
+for the development and review workflow.
 
 - [Commit viewer](plugins/commit-viewer/README.md): browse Git history in a session.
 - [Subscription Usage](plugins/subscription-usage/README.md): show local Codex and Claude quota windows.
