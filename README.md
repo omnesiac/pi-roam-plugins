@@ -6,6 +6,8 @@
 
 ## Deployment
 
+For one plugin without a persistent checkout or mise, see [standalone source archives](docs/releases.md).
+
 Use a clean checkout on the machine running Pi Roam. Keep it at a stable path:
 Pi Roam reads the plugin files through symlinks, not copies. For the server, pin a
 reviewed commit and run the commands as the non-root Pi Roam user. No `npm install`
