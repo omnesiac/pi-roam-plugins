@@ -23,8 +23,25 @@ for plugin in plugins/*/package.json; do
   (cd "${plugin%/*}" && npm run check && npm test)
 done
 sh tests/deployment.sh
+sh tests/dev.sh
 '''
 
 [tasks.page]
 description = "Run Commit viewer browser tests (requires Chrome or Chromium)"
 run = "npm --prefix plugins/commit-viewer run test:page"
+
+[tasks."dev:start"]
+description = "Start a private loopback Pi for this checkout"
+run = "node scripts/dev.mjs start"
+
+[tasks."dev:apply"]
+description = "Reload plugins on this checkout's dev Pi"
+run = "node scripts/dev.mjs apply"
+
+[tasks."dev:status"]
+description = "Show this checkout's dev Pi status and local port"
+run = "node scripts/dev.mjs status"
+
+[tasks."dev:stop"]
+description = "Stop this checkout's dev Pi without deleting its state"
+run = "node scripts/dev.mjs stop"

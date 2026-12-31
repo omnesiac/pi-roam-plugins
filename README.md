@@ -33,6 +33,9 @@ reads CLI data on the host running the plugin, not on a connected phone or lapto
 
 ## Development
 
+For a private loopback Pi that loads the plugins from this checkout, see
+[Local development Pi](docs/local-dev.md). No deployment or production links required.
+
 Each plugin has an independent lockfile. The development tools target Node
 26.15.1 and Pi Roam 1.12.0. After reviewing and trusting `mise.toml`:
 
