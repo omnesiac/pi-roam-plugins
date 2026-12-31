@@ -46,3 +46,4 @@ mise run page   # Commit viewer browser suite; needs Chrome or Chromium
 `sh tests/deployment.sh` also works without installing npm dependencies. It uses
 the staged plugin files and a disposable home to check a fresh install and a
 second application without touching live plugin links.
+
