@@ -9,7 +9,12 @@ import { dirname, isAbsolute, join, resolve } from 'node:path';
 
 const repo = realpathSync(resolve(import.meta.dirname, '..'));
 const id = createHash('sha256').update(repo).digest('hex').slice(0, 16);
-const plugins = ['commit-viewer', 'subscription-usage', 'voice'];
+const ids = new Map([
+  ['commit-viewer', 'jsonp.commits'],
+  ['subscription-usage', 'jsonp.subscription-usage'],
+  ['voice', 'jsonp.voice'],
+]);
+const plugins = [...ids.keys()];
 const host = '127.0.0.1';
 const stat = path => lstatSync(path, { throwIfNoEntry: false });
 
@@ -29,7 +34,7 @@ function prepare(root, home, dir, action) {
   const folders = [home, dir, links, join(home, 'tmp'), join(home, 'run')];
   if (!stat(root)) {
     if (action !== 'start') {
-      requireSafe(action !== 'apply', 'Start the dev Pi first.');
+      requireSafe(action !== 'apply' && action !== 'login', 'Start the dev Pi first.');
       console.log('Dev Pi: stopped.');
       return false;
     }
@@ -64,8 +69,8 @@ function prepare(root, home, dir, action) {
 }
 
 function main(action, ...extra) {
-  requireSafe(['start', 'apply', 'status', 'stop'].includes(action) && !extra.length,
-    'Usage: node scripts/dev.mjs start|apply|status|stop');
+  requireSafe(['start', 'apply', 'status', 'stop', 'login'].includes(action) && !extra.length,
+    'Usage: node scripts/dev.mjs start|apply|status|stop|login');
   requireSafe(isAbsolute(process.env.HOME ?? ''), 'Expected an absolute HOME.');
   const root = join(realpathSync(process.env.HOME), `.pi-roam-dev-${id}`);
   requireSafe(!root.startsWith(`${repo}/`), 'Dev state must be outside this checkout.');
@@ -83,8 +88,9 @@ function main(action, ...extra) {
     XDG_CACHE_HOME: join(home, 'cache'), XDG_STATE_HOME: join(home, 'state'),
   };
   function run(command, ...args) {
+    const prefix = command === 'plugin list' ? ['plugin', 'list'] : [command];
     // start prints an owner sign-in link. Never relay even stderr or thrown CLI output.
-    const { status, stdout } = spawnSync(cli, [command, '--dir', dir, ...args], {
+    const { status, stdout } = spawnSync(cli, [...prefix, '--dir', dir, ...args], {
       cwd: home, env, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'],
     });
     const stopped = command === 'status' && status === 1 && stdout?.startsWith('not running\n');
@@ -108,6 +114,10 @@ function main(action, ...extra) {
 
   console.log(`Dev Pi directory: ${dir}`);
   let port = status();
+  if (action === 'start' && process.env.PI_ROAM_DEV_SYSTEMD === '1') {
+    // A systemd Type=forking service must own the supervisor it starts.
+    requireSafe(!port, 'Stop the manually started dev Pi before enabling the service.');
+  }
   if (action === 'start' && !port) {
     run('start', '--host', host, '--port', '0');
     port = status();
@@ -119,7 +129,23 @@ function main(action, ...extra) {
   } else if (action === 'apply') {
     requireSafe(port, 'Start the dev Pi first.');
     run('apply');
-    console.log('Applied dev plugins.');
+    const list = JSON.parse(run('plugin list', '--json')).plugins;
+    for (const [folder, name] of ids) {
+      const rows = list.filter(p => p.name === name);
+      requireSafe(rows.length === 1 && rows[0].origin === 'yours' &&
+        rows[0].state === 'loaded' && rows[0].needs?.length === 0,
+        `Check ${folder} on the development Pi's Plugins page; not loaded cleanly.`);
+    }
+    console.log('Applied dev plugins; all three loaded.');
+  } else if (action === 'login') {
+    requireSafe(port, 'Start the dev Pi first.');
+    requireSafe(process.stdin.isTTY && process.stdout.isTTY && process.stderr.isTTY,
+      'Use a private interactive terminal for Radius sign-in.');
+    // Only the owner at a terminal should see the device code. Never capture it.
+    const result = spawnSync(cli, ['login', '--radius', '--dir', dir, '--host', host, '--port', String(port)], {
+      cwd: home, env, stdio: 'inherit',
+    });
+    requireSafe(result.status === 0, 'Development Radius sign-in failed.');
   }
   console.log(port ? `Dev Pi: http://${host}:${port}` : 'Dev Pi: stopped.');
 }

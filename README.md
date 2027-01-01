@@ -39,6 +39,9 @@ reads CLI data on the host running the plugin, not on a connected phone or lapto
 
 ## Development
 
+[How to test a PR on a running development Pi](docs/pr-review.md) covers browser review,
+branch switching, retesting revisions and returning to `main`.
+
 For a private loopback Pi that loads the plugins from this checkout, see
 [Local development Pi](docs/local-dev.md). No deployment or production links required.
 

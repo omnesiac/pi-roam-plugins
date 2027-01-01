@@ -13,7 +13,9 @@ its npm scripts. No AWS account, production Pi or provider credentials are requi
    stage new plugin files before checking an installation.
 3. Open a pull request against `main`. Describe the problem, changed behaviour,
    tests, and any new access or external requests. For UI changes, include a
-   screenshot using sample data. The owner reviews changes before merge.
+   screenshot using sample data. Include manual test steps and expected results.
+   Follow [the development Pi review workflow](docs/pr-review.md) to test the PR,
+   retest fixes and return to `main`. The owner reviews changes before merge.
 
 ## Adding a plugin
 
