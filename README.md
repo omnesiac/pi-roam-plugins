@@ -5,7 +5,7 @@ provider or infrastructure repository is required. See [Contributing](CONTRIBUTI
 for the development and review workflow.
 
 - [Commit viewer](plugins/commit-viewer/README.md): browse Git history in a session.
-- [Subscription Usage](plugins/subscription-usage/README.md): show local Codex and Claude quota windows.
+- [Subscription Usage](plugins/subscription-usage/README.md): show Codex and Claude quotas and optional Radius seat and budget usage.
 - [Voice](plugins/voice/README.md): talk to the session agent using an OpenAI API key.
 
 ## Deployment
@@ -35,7 +35,7 @@ the previous checkout revision and apply again.
 
 Use a separate development checkout. Never commit credentials, quota snapshots,
 local state or recordings. Configure Voice through Pi Roam. Subscription Usage
-reads CLI data on the host running the plugin, not on a connected phone or laptop.
+reads Radius usage through the Pi’s sign-in and CLI data on the host running the plugin, not on a connected phone or laptop.
 
 ## Development
 

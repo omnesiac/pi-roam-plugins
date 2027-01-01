@@ -5,6 +5,7 @@ import { useCallback, useEffect, useLayoutEffect, useState } from "react";
 import { Usage, UsageApp } from "./contract.ts";
 import { subscriptionUsagePlugin } from "./plugin.ts";
 import type { Reading } from "./quota.ts";
+import type { RadiusReading } from "./radius.ts";
 import styles from "./usage.module.css";
 
 const title = "Subscription Usage";
@@ -52,7 +53,7 @@ function Dashboard() {
 	const hold = useHeld(Usage, {}, NO_READ);
 	const held = hold.kind === "ready" ? hold.held : undefined;
 	const { run, error } = useAction(held);
-	const [data, setData] = useState<{ codex: Reading; claude: Reading }>();
+	const [data, setData] = useState<{ codex: Reading; claude: Reading; radius: RadiusReading }>();
 	const [busy, setBusy] = useState(false);
 	const refresh = useCallback(async () => {
 		if (!held) return;
@@ -73,7 +74,7 @@ function Dashboard() {
 				<div>
 					<p className={styles.eyebrow}>ACCOUNT LIMITS</p>
 					<h1>{title}</h1>
-					<p>Subscription quotas from the provider CLIs on this Pi’s machine.</p>
+					<p>Local CLI quotas and this Pi’s Radius subscription.</p>
 				</div>
 				<button type="button" disabled={busy || !held} onClick={() => void refresh()}>
 					{busy ? "Refreshing…" : "Refresh"}
@@ -96,7 +97,12 @@ function Dashboard() {
 					reading={data?.claude}
 					url="https://claude.ai/settings/usage"
 				/>
+				<Card title="Radius" mode="On demand · USD" reading={data?.radius} />
 			</div>
+			<p className={styles.hint}>
+				Radius shows the connected account’s seat and budgets. Shared limits include other members’ usage. Limits
+				overlap; don’t add them together.
+			</p>
 			<p className={styles.hint}>
 				Codex uses the local CLI sign-in. Refresh reads the latest saved Claude snapshot; it doesn’t send a Claude
 				message.
@@ -109,6 +115,7 @@ function formatTime(epoch: number) {
 	return new Intl.DateTimeFormat(undefined, { dateStyle: "medium", timeStyle: "short" }).format(epoch * 1000);
 }
 
+const usd = new Intl.NumberFormat("en-US", { style: "currency", currency: "USD", maximumFractionDigits: 4 });
 function Card({
 	title,
 	mode,
@@ -117,8 +124,8 @@ function Card({
 }: {
 	title: string;
 	mode: string;
-	reading: Reading | undefined;
-	url: string;
+	reading: Reading | RadiusReading | undefined;
+	url?: string;
 }) {
 	return (
 		<section className={styles.card}>
@@ -127,17 +134,34 @@ function Card({
 			{reading?.windows.length ? (
 				<ul className={styles.windows}>
 					{reading.windows.map((window, index) => {
+						const limit = "limit" in window ? window.limit : 100;
+						const percentage = limit > 0 ? (window.used / limit) * 100 : null;
 						const expired = window.resetsAt !== null && window.resetsAt <= Date.now() / 1000;
 						return (
 							<li key={`${index}:${window.label}`}>
 								<div className={styles.row}>
 									<strong>{window.label}</strong>
-									<span>{expired ? "Expired" : `${Number(window.used.toFixed(1))}% used`}</span>
+									<span>
+										{expired
+											? "Expired"
+											: percentage === null
+												? "Zero limit"
+												: `${Number(percentage.toFixed(1))}% used`}
+									</span>
 								</div>
-								{!expired && <progress aria-label={`${window.label} used`} max={100} value={window.used} />}
+								{!expired && "limit" in window && (
+									<div>
+										{usd.format(window.used)} of {usd.format(limit)} used ·{" "}
+										{usd.format(Math.max(0, limit - window.used))} left
+									</div>
+								)}
+								{!expired && percentage !== null && (
+									<progress aria-label={`${window.label} used`} max={100} value={Math.min(100, percentage)} />
+								)}
 								{window.resetsAt !== null && (
 									<small>
-										{expired ? "Window ended" : "Resets"} {formatTime(window.resetsAt)}
+										{expired ? "Window ended" : window.label === "Seat allowance" ? "Period ends" : "Resets"}{" "}
+										{formatTime(window.resetsAt)}
 									</small>
 								)}
 							</li>
@@ -147,11 +171,14 @@ function Card({
 			) : (
 				<p>{reading?.note ?? (reading ? "No quota windows available." : "No reading yet.")}</p>
 			)}
+			{reading?.windows.length && reading.note ? <p>{reading.note}</p> : null}
 			<footer>
 				{reading?.observedAt != null && <small>Last updated {formatTime(reading.observedAt)}</small>}
-				<a href={url} target="_blank" rel="noreferrer">
-					Open provider dashboard ↗
-				</a>
+				{url && (
+					<a href={url} target="_blank" rel="noreferrer">
+						Open provider dashboard ↗
+					</a>
+				)}
 			</footer>
 		</section>
 	);

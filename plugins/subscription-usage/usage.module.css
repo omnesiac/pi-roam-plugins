@@ -73,3 +73,10 @@
 	font-size: 0.9rem;
 	opacity: 0.75;
 }
+
+.row {
+	flex-wrap: wrap;
+}
+.windows li {
+	overflow-wrap: anywhere;
+}
