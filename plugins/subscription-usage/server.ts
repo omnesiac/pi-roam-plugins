@@ -4,9 +4,11 @@ import { homedir } from "node:os";
 import { join } from "node:path";
 import { createInterface } from "node:readline";
 import { defineFacet } from "@earendil-works/pi-roam/v1";
-import { admitOwner } from "@earendil-works/pi-roam/v1/server";
+import { admitOwner, ServerRuntime } from "@earendil-works/pi-roam/v1/server";
+import { RadiusAccess } from "@earendil-works/pi-roam/v1/server/radius";
 import { Usage } from "./contract.ts";
 import { claudeReading, codexWindows, type Reading, record, unavailable } from "./quota.ts";
+import { readRadius } from "./radius.ts";
 
 const now = () => Math.floor(Date.now() / 1000);
 let pending: Promise<Reading> | undefined;
@@ -126,5 +128,19 @@ export async function readUsage() {
 }
 
 export default defineFacet((host) => {
-	host.serve(Usage, () => ({ read: readUsage }), { admit: admitOwner });
+	host.serve(
+		Usage,
+		(_params, _principal, _admitted, self) => {
+			const runtime = self.registry(ServerRuntime);
+			// An optional provider must not block construction of the local usage service.
+			const current = () => runtime.value.host.usableRegistry(RadiusAccess)?.value;
+			return {
+				async read(_, ctx) {
+					const [local, radius] = await Promise.all([readUsage(), readRadius(current, ctx)]);
+					return { ...local, radius };
+				},
+			};
+		},
+		{ admit: admitOwner },
+	);
 });

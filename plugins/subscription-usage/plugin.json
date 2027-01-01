@@ -3,5 +3,5 @@
 	"name": "jsonp.subscription-usage",
 	"version": "0.1.0",
 	"title": "Subscription Usage",
-	"description": "See Codex and Claude subscription quota windows in one owner-only dashboard."
+	"description": "See Codex, Claude and Radius subscription usage in one owner-only dashboard."
 }

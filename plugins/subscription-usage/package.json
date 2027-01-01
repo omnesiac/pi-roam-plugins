@@ -2,7 +2,7 @@
 	"name": "jsonp-subscription-usage",
 	"private": true,
 	"version": "0.1.0",
-	"description": "See Codex and Claude subscription quota windows in one owner-only dashboard.",
+	"description": "See Codex, Claude and Radius subscription usage in one owner-only dashboard.",
 	"keywords": [
 		"pi-roam-plugin"
 	],

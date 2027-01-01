@@ -7,9 +7,22 @@ const Window = obj({ label: str(), used: num(), resetsAt: union([num(), nul()]) 
 const Reading = obj({ observedAt: union([num(), nul()]), windows: arr(Window), note: union([str(), nul()]) });
 
 export const Usage = subscriptionUsagePlugin.remote("usage", {
-	version: 1,
+	version: 2,
 	params: {},
 	hostAddress: () => Server(),
 	admission: obj({}),
-	methods: { read: method(obj({}), obj({ codex: Reading, claude: Reading })) },
+	methods: {
+		read: method(
+			obj({}),
+			obj({
+				codex: Reading,
+				claude: Reading,
+				radius: obj({
+					observedAt: union([num(), nul()]),
+					note: union([str(), nul()]),
+					windows: arr(obj({ label: str(), used: num(), limit: num(), resetsAt: union([num(), nul()]) })),
+				}),
+			}),
+		),
+	},
 });
